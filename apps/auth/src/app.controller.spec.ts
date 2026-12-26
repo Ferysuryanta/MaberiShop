@@ -15,6 +15,9 @@ describe('AppController', () => {
   });
 
   it('melaporkan status service', () => {
-    expect(appController.getHealth()).toEqual({ service: 'auth', status: 'ok' });
+    expect(appController.getHealth()).toEqual({
+      service: 'auth',
+      status: 'ok',
+    });
   });
 });
