@@ -11,6 +11,9 @@ import { AuthController } from './interface/auth.controller.js';
 import { ErrorFilter } from './interface/error.filter.js';
 import { JwtTokenIssuer } from './infrastructure/jwt-token-issuer.js';
 import { LoginUser } from './application/login-user.js';
+import { DrizzleSessionRepository } from './infrastructure/database/drizzle-session-repository.js';
+import { LogoutUser } from './application/logout-user.js';
+import { RefreshSession } from './application/refresh-session.js';
 
 @Module({})
 export class AppModule {
@@ -40,8 +43,28 @@ export class AppModule {
             users: DrizzleUserRepository,
             hasher: Argon2PasswordHasher,
             tokens: JwtTokenIssuer,
-          ) => new LoginUser(users, hasher, tokens),
-          inject: [DrizzleUserRepository, Argon2PasswordHasher, JwtTokenIssuer],
+            sessions: DrizzleSessionRepository,
+          ) => new LoginUser(users, hasher, tokens, sessions),
+          inject: [
+            DrizzleUserRepository,
+            Argon2PasswordHasher,
+            JwtTokenIssuer,
+            DrizzleSessionRepository,
+          ],
+        },
+        {
+          provide: RefreshSession,
+          useFactory: (
+            sessions: DrizzleSessionRepository,
+            tokens: JwtTokenIssuer,
+          ) => new RefreshSession(sessions, tokens),
+          inject: [DrizzleSessionRepository, JwtTokenIssuer],
+        },
+        {
+          provide: LogoutUser,
+          useFactory: (sessions: DrizzleSessionRepository) =>
+            new LogoutUser(sessions),
+          inject: [DrizzleSessionRepository],
         },
         { provide: APP_FILTER, useClass: ErrorFilter },
       ],

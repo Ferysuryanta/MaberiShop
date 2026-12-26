@@ -25,7 +25,7 @@ describe('POST /v1/auth/register', () => {
     app = module.createNestApplication();
     await app.init();
   });
-  beforeEach(() => postgres.pool.query('TRUNCATE users'));
+  beforeEach(() => postgres.pool.query('TRUNCATE users CASCADE'));
   afterAll(async () => {
     await app?.close();
     await postgres?.stop();

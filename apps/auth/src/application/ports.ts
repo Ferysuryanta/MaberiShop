@@ -1,3 +1,4 @@
+import { NewSession } from '../domain/session.js';
 import type { NewUser, User } from '../domain/user.js';
 
 export interface UserRepository {
@@ -25,4 +26,21 @@ export interface AccessToken {
 
 export interface TokenIssuer {
   issue(user: User): Promise<AccessToken>;
+}
+
+export interface AuthTokens extends AccessToken {
+  refreshToken: string;
+}
+
+export interface RotateSession {
+  sessionId: string;
+  currentHash: string;
+  newHash: string;
+  expiresAt: Date;
+}
+
+export interface SessionStore {
+  create(session: NewSession): Promise<void>;
+  rotate(input: RotateSession): Promise<User | undefined>;
+  revoke(sessionId: string): Promise<void>;
 }
