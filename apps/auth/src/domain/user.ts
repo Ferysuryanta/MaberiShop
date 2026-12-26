@@ -28,7 +28,7 @@ export function assertValidPassword(password: string): void {
 }
 
 export function normalizeEmail(email: string): string {
-  return email.trim().toLocaleLowerCase();
+  return email.trim().toLowerCase();
 }
 
 export function createBuyer(input: Omit<NewUser, 'role'>): NewUser {
