@@ -5,7 +5,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EmailTakenError, InvalidPasswordError } from '../domain/user.js';
+import {
+  EmailTakenError,
+  InvalidCredentialsError,
+  InvalidPasswordError,
+} from '../domain/user.js';
 import { ErrorFilter } from './error.filter.js';
 import { ValidationError } from './register.schema.js';
 
@@ -40,6 +44,7 @@ describe('ErrorFilter', () => {
     [new ValidationError('x'), 400, 'VALIDATION_FAILED'],
     [new InvalidPasswordError('x'), 400, 'VALIDATION_FAILED'],
     [new BadRequestException(), 400, 'VALIDATION_FAILED'],
+    [new InvalidCredentialsError(), 401, 'INVALID_CREDENTIALS'],
     [new EmailTakenError(), 409, 'EMAIL_TAKEN'],
     [new NotFoundException(), 404, 'NOT_FOUND'],
     [

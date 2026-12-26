@@ -16,4 +16,14 @@ describe('Argon2PasswordHasher', () => {
   it('menghasilkan hash berbeda untuk password yang sama', async () => {
     expect(await hasher.hash(password)).not.toBe(await hasher.hash(password));
   });
+
+  it('memverifikasi password', async () => {
+    const hash = await hasher.hash(password);
+    expect(await hasher.verify(hash, password)).toBe(true);
+    expect(await hasher.verify(hash, 'kata-sandi-lainnya')).toBe(false);
+  });
+
+  it('selalu gagal jika hash tidak ada', async () => {
+    expect(await hasher.verify(undefined, password)).toBe(false);
+  });
 });

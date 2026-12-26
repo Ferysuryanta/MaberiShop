@@ -1,13 +1,13 @@
-import { DrizzleQueryError } from 'drizzle-orm';
+import { DrizzleQueryError, eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DatabaseError } from 'pg';
-import type { UserRepository } from '../../application/ports.js';
+import type { UserFinder, UserRepository } from '../../application/ports.js';
 import { EmailTakenError, type NewUser } from '../../domain/user.js';
 import { EMAIL_UNIQUE_CONSTRAINT, users } from './schema.js';
 
 const UNIQUE_VIOLATION = '23505';
 
-export class DrizzleUserRepository implements UserRepository {
+export class DrizzleUserRepository implements UserRepository, UserFinder {
   constructor(private readonly db: NodePgDatabase) {}
 
   async insert(user: NewUser): Promise<void> {
@@ -17,6 +17,20 @@ export class DrizzleUserRepository implements UserRepository {
       if (isEmailTaken(error)) throw new EmailTakenError();
       throw error;
     }
+  }
+
+  async findByEmail(email: string): Promise<NewUser | undefined> {
+    const [user] = await this.db
+      .select({
+        id: users.id,
+        email: users.email,
+        name: users.name,
+        role: users.role,
+        passwordHash: users.passwordHash,
+      })
+      .from(users)
+      .where(eq(users.email, email));
+    return user;
   }
 }
 

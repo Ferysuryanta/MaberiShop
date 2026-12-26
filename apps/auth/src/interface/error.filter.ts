@@ -7,7 +7,11 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { EmailTakenError, InvalidPasswordError } from '../domain/user.js';
+import {
+  EmailTakenError,
+  InvalidCredentialsError,
+  InvalidPasswordError,
+} from '../domain/user.js';
 import { ValidationError } from './register.schema.js';
 
 const CORRELATION_HEADER = 'x-correlation-id';
@@ -50,6 +54,15 @@ function toHttpError(error: unknown): HttpError {
   ) {
     return { status: 400, code: 'VALIDATION_FAILED', message: error.message };
   }
+
+  if (error instanceof InvalidCredentialsError) {
+    return {
+      status: 401,
+      code: 'INVALID_CREDENTIALS',
+      message: 'Email atau password salah',
+    };
+  }
+
   if (error instanceof EmailTakenError) {
     return {
       status: 409,

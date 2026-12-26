@@ -9,6 +9,8 @@ import { DatabaseModule } from './infrastructure/database/database.module.js';
 import { DrizzleUserRepository } from './infrastructure/database/drizzle-user-repository.js';
 import { AuthController } from './interface/auth.controller.js';
 import { ErrorFilter } from './interface/error.filter.js';
+import { JwtTokenIssuer } from './infrastructure/jwt-token-issuer.js';
+import { LoginUser } from './application/login-user.js';
 
 @Module({})
 export class AppModule {
@@ -27,6 +29,19 @@ export class AppModule {
             hasher: Argon2PasswordHasher,
           ) => new RegisterUser(users, hasher),
           inject: [DrizzleUserRepository, Argon2PasswordHasher],
+        },
+        {
+          provide: JwtTokenIssuer,
+          useFactory: () => new JwtTokenIssuer(config.jwtPrivateKey),
+        },
+        {
+          provide: LoginUser,
+          useFactory: (
+            users: DrizzleUserRepository,
+            hasher: Argon2PasswordHasher,
+            tokens: JwtTokenIssuer,
+          ) => new LoginUser(users, hasher, tokens),
+          inject: [DrizzleUserRepository, Argon2PasswordHasher, JwtTokenIssuer],
         },
         { provide: APP_FILTER, useClass: ErrorFilter },
       ],

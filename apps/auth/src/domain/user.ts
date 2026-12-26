@@ -13,6 +13,7 @@ export interface NewUser extends User {
 
 export class EmailTakenError extends Error {}
 export class InvalidPasswordError extends Error {}
+export class InvalidCredentialsError extends Error {}
 
 export const PASSWORD_MIN_LENGTH = 12;
 export const PASSWORD_MAX_LENGTH = 128;
@@ -26,10 +27,14 @@ export function assertValidPassword(password: string): void {
   }
 }
 
+export function normalizeEmail(email: string): string {
+  return email.trim().toLocaleLowerCase();
+}
+
 export function createBuyer(input: Omit<NewUser, 'role'>): NewUser {
   return {
     id: input.id,
-    email: input.email.trim().toLowerCase(),
+    email: normalizeEmail(input.email),
     name: input.name.trim(),
     passwordHash: input.passwordHash,
     role: 'buyer',

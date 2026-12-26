@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { testConfig } from './support/config.js';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -11,10 +12,9 @@ describe('AppController (e2e)', () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [
         // Pool baru tersambung saat ada query, jadi /health tidak butuh database.
-        AppModule.register({
-          databaseUrl: 'postgres://localhost:1/auth_db',
-          port: 0,
-        }),
+        AppModule.register(
+          testConfig('postgresql://postgres:postgres@localhost:5432/postgres'),
+        ),
       ],
     }).compile();
 
