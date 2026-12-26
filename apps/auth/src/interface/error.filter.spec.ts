@@ -12,6 +12,7 @@ import {
 } from '../domain/user.js';
 import { ErrorFilter } from './error.filter.js';
 import { ValidationError } from './register.schema.js';
+import { InvalidRefreshTokenError } from '../domain/session.js';
 
 function handle(error: unknown, correlationId?: string) {
   const response = {
@@ -45,6 +46,7 @@ describe('ErrorFilter', () => {
     [new InvalidPasswordError('x'), 400, 'VALIDATION_FAILED'],
     [new BadRequestException(), 400, 'VALIDATION_FAILED'],
     [new InvalidCredentialsError(), 401, 'INVALID_CREDENTIALS'],
+    [new InvalidRefreshTokenError(), 401, 'INVALID_REFRESH_TOKEN'],
     [new EmailTakenError(), 409, 'EMAIL_TAKEN'],
     [new NotFoundException(), 404, 'NOT_FOUND'],
     [

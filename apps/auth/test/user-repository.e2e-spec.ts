@@ -27,7 +27,7 @@ describe('DrizzleUserRepository', () => {
     postgres = await startPostgres();
     users = new DrizzleUserRepository(drizzle(postgres.pool));
   });
-  beforeEach(() => postgres.pool.query('TRUNCATE users'));
+  beforeEach(() => postgres.pool.query('TRUNCATE users CASCADE'));
   afterAll(() => postgres?.stop());
 
   it('menyimpan user beserta waktu pembuatan dan pembaruan', async () => {

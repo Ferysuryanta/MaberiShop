@@ -7,6 +7,7 @@ import {
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { DrizzleUserRepository } from './drizzle-user-repository.js';
+import { DrizzleSessionRepository } from './drizzle-session-repository.js';
 
 @Module({})
 export class DatabaseModule implements OnApplicationShutdown {
@@ -22,8 +23,14 @@ export class DatabaseModule implements OnApplicationShutdown {
           useFactory: (pool: Pool) => new DrizzleUserRepository(drizzle(pool)),
           inject: [Pool],
         },
+        {
+          provide: DrizzleSessionRepository,
+          useFactory: (pool: Pool) =>
+            new DrizzleSessionRepository(drizzle(pool)),
+          inject: [Pool],
+        },
       ],
-      exports: [DrizzleUserRepository],
+      exports: [DrizzleUserRepository, DrizzleSessionRepository],
     };
   }
 

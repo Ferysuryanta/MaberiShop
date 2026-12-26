@@ -13,6 +13,7 @@ import {
   InvalidPasswordError,
 } from '../domain/user.js';
 import { ValidationError } from './register.schema.js';
+import { InvalidRefreshTokenError } from '../domain/session.js';
 
 const CORRELATION_HEADER = 'x-correlation-id';
 const SAFE_CORRELATION_ID = /^[\w-]{1,100}$/;
@@ -60,6 +61,14 @@ function toHttpError(error: unknown): HttpError {
       status: 401,
       code: 'INVALID_CREDENTIALS',
       message: 'Email atau password salah',
+    };
+  }
+
+  if (error instanceof InvalidRefreshTokenError) {
+    return {
+      status: 401,
+      code: 'INVALID_REFRESH_TOKEN',
+      message: 'Sesi berakhir, silakan login lagi',
     };
   }
 

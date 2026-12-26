@@ -54,6 +54,7 @@ describe('POST /v1/auth/login', () => {
     expect(response.body).toEqual({
       accessToken: expect.any(String),
       expiresIn: 900,
+      refreshToken: expect.any(String),
       tokenType: 'Bearer',
     });
     const { payload } = await jwtVerify(
