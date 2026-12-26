@@ -7,9 +7,10 @@ Toko online berbasis Node.js microservices.
 Butuh Node.js 22+, pnpm 10, dan Docker.
 
 ```bash
-cp .env.example .env     # lalu ganti kedua password di .env
+cp .env.example .env     # lalu ganti password di .env, termasuk di AUTH_DATABASE_URL
 pnpm install
 pnpm infra:up
+pnpm --filter auth db:migrate
 pnpm test
 pnpm dev
 ```
@@ -35,7 +36,7 @@ Hentikan aplikasi dengan `Ctrl+C`, lalu database dan antrean dengan `pnpm infra:
 - `infra/`: PostgreSQL, Redis, dan RabbitMQ
 - `docs/adr/`: catatan keputusan arsitektur
 
-Di Order, Inventory, dan Payment:
+Di Auth, Order, Inventory, dan Payment:
 
 - `domain/`: aturan bisnis murni
 - `application/`: use case dan Saga
@@ -44,4 +45,5 @@ Di Order, Inventory, dan Payment:
 
 ## Status
 
-Kerangka awal. Yang sudah ada: endpoint `/health` dan aturan reservasi stok di Inventory.
+Kerangka awal. Yang sudah ada: endpoint `/health`, register buyer di Auth
+(`POST /v1/auth/register`), dan aturan reservasi stok di Inventory.

@@ -1,10 +1,35 @@
-import { Module } from '@nestjs/common';
+import { type DynamicModule, Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { RegisterUser } from './application/register-user.js';
+import type { AppConfig } from './config.js';
+import { Argon2PasswordHasher } from './infrastructure/argon2-password-hasher.js';
+import { DatabaseModule } from './infrastructure/database/database.module.js';
+import { DrizzleUserRepository } from './infrastructure/database/drizzle-user-repository.js';
+import { AuthController } from './interface/auth.controller.js';
+import { ErrorFilter } from './interface/error.filter.js';
 
-@Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
-})
-export class AppModule {}
+@Module({})
+export class AppModule {
+  static register(config: AppConfig): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [DatabaseModule.register(config.databaseUrl)],
+      controllers: [AppController, AuthController],
+      providers: [
+        AppService,
+        Argon2PasswordHasher,
+        {
+          provide: RegisterUser,
+          useFactory: (
+            users: DrizzleUserRepository,
+            hasher: Argon2PasswordHasher,
+          ) => new RegisterUser(users, hasher),
+          inject: [DrizzleUserRepository, Argon2PasswordHasher],
+        },
+        { provide: APP_FILTER, useClass: ErrorFilter },
+      ],
+    };
+  }
+}

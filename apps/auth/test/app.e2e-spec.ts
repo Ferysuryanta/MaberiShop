@@ -9,7 +9,13 @@ describe('AppController (e2e)', () => {
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
+      imports: [
+        // Pool baru tersambung saat ada query, jadi /health tidak butuh database.
+        AppModule.register({
+          databaseUrl: 'postgres://localhost:1/auth_db',
+          port: 0,
+        }),
+      ],
     }).compile();
 
     app = moduleFixture.createNestApplication();
