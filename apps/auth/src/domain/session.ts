@@ -17,13 +17,13 @@ const TOKEN_PATTERN =
 
 export function createRefreshToken(sessionId: string) {
   const secret = randomBytes(32).toString('base64url');
-  return { token: `${sessionId}.${secret}`, hash: hasSecret(secret) };
+  return { token: `${sessionId}.${secret}`, hash: hashSecret(secret) };
 }
 
 export function parseRefreshToken(token: string) {
   const match = TOKEN_PATTERN.exec(token);
   if (!match) throw new InvalidRefreshTokenError();
-  return { sessionId: match[1], hash: hasSecret(match[2]) };
+  return { sessionId: match[1], hash: hashSecret(match[2]) };
 }
 
 export function sessionExpiresAt(now = new Date()): Date {
@@ -31,6 +31,6 @@ export function sessionExpiresAt(now = new Date()): Date {
 }
 
 // SHA-256 cukup karena rahasianya acak 256 bit, bukan password buatan manusia.
-function hasSecret(secret: string): string {
+function hashSecret(secret: string): string {
   return createHash('sha256').update(secret).digest('hex');
 }

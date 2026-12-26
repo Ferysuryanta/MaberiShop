@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { normalizeEmail, InvalidCredentialsError } from '../domain/user.js';
 import {
-  AccessToken,
   AuthTokens,
   PasswordVerifier,
   SessionStore,
